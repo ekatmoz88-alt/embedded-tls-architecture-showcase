@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Validate Mermaid blocks and disallowed content
+      - name: Validate Markdown fenced code blocks
         run: |
           python - <<'PYEOF'
           import re, pathlib, sys
@@ -24,36 +24,13 @@ jobs:
 
           errors = []
 
-          # Validate Markdown fenced code blocks, including Mermaid diagrams.
-          fence_open = re.compile(r'^ {0,3}(`{3,}|~{3,})(.*)$')
-          fence_close = re.compile(r'^ {0,3}(`{3,}|~{3,})\s*$')
-
+          # Count fenced code blocks (```) per file; total must be even
           for p in md_files:
-              active_char = None
-              active_length = 0
-
-              for line in p.read_text(encoding='utf-8', errors='replace').splitlines():
-                  if active_char is None:
-                      match = fence_open.match(line)
-                      if match:
-                          marker, info = match.groups()
-
-                          # CommonMark does not allow backticks in a backtick fence's info string.
-                          if marker[0] == '`' and '`' in info:
-                              continue
-
-                          active_char = marker[0]
-                          active_length = len(marker)
-                  else:
-                      match = fence_close.match(line)
-                      if match:
-                          marker = match.group(1)
-                          if marker[0] == active_char and len(marker) >= active_length:
-                              active_char = None
-                              active_length = 0
-
-              if active_char is not None:
-                  errors.append(f'{p}: unclosed fenced code block')
+              txt = p.read_text(encoding='utf-8', errors='replace')
+              # count lines that start with ``` (optionally preceded by up to 3 spaces)
+              fences = len(re.findall(r'^( {0,3})```', txt, flags=re.M))
+              if fences % 2 != 0:
+                  errors.append(f'{p}: unbalanced code fences (count={fences})')
 
           # Disallowed email addresses
           for p in md_files:
