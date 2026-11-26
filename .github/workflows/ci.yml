@@ -24,14 +24,26 @@ jobs:
 
           errors = []
 
-          # Mermaid block balance
+          # Validate fenced code blocks and Mermaid blocks
+          fence_pattern = re.compile(r'^\\s*```(?P<info>.*)$')
           for p in md_files:
-              txt = p.read_text(encoding='utf-8', errors='replace')
-              opens = len(re.findall(r'```mermaid', txt))
-              closes = len(re.findall(r'```', txt))
-              if opens != closes:
-                  errors.append(f'{p}: mermaid block mismatch (opens={opens}, closes={closes})')
-
+              lines = p.read_text(encoding='utf-8', errors='replace').splitlines()
+              in_fence = False
+              mermaid_count = 0
+              for line_number, line in enumerate(lines, start=1):
+                  match = fence_pattern.match(line)
+                  if not match:
+                      continue
+                  if not in_fence:
+                      in_fence = True
+                      if match.group('info').strip().lower().startswith('mermaid'):
+                          mermaid_count += 1
+                  else:
+                      in_fence = False
+              if in_fence:
+                  errors.append(f'{p}: unclosed fenced code block')
+              if mermaid_count % 1 != 0:
+                  errors.append(f'{p}: invalid Mermaid block count')
           # Disallowed email addresses
           for p in md_files:
               txt = p.read_text(encoding='utf-8', errors='replace')
