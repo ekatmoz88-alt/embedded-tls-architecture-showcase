@@ -24,15 +24,14 @@ jobs:
 
           errors = []
 
-          # Validate fenced code blocks, including Mermaid diagrams
-          fence_pattern = re.compile(r'^\s*```')
+          # Mermaid block balance
           for p in md_files:
-              in_fence = False
-              for line in p.read_text(encoding='utf-8', errors='replace').splitlines():
-                  if fence_pattern.match(line):
-                      in_fence = not in_fence
-              if in_fence:
-                  errors.append(f'{p}: unclosed fenced code block')
+              txt = p.read_text(encoding='utf-8', errors='replace')
+              opens = len(re.findall(r'```mermaid', txt))
+              closes = len(re.findall(r'```', txt))
+              if opens != closes:
+                  errors.append(f'{p}: mermaid block mismatch (opens={opens}, closes={closes})')
+
           # Disallowed email addresses
           for p in md_files:
               txt = p.read_text(encoding='utf-8', errors='replace')
