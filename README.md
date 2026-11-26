@@ -1,13 +1,13 @@
-# Embedded TLS Architecture Showcase – WolfSSL
+# Embedded TLS Architecture Showcase
 
 ## Overview
-**WolfSSL** is a lightweight, portable SSL/TLS library written in C, designed for embedded and resource‑constrained environments. This showcase presents the architectural view of the WolfSSL codebase that lives under `/luxoft/wolfssl`, illustrating how the library is split into modular components, how CMake configures builds for different embedded targets, and what typical use‑cases arise in firmware development.
+This repository presents a senior‑level architectural view of **WolfSSL**, a lightweight cryptographic library commonly used in embedded and IoT devices. The focus is on the modular design, the security‑driven objectives that guide its use in resource‑constrained systems, and the CMake‑based build profiles that allow fine‑grained configuration.
 
 ## Solved Problems
-- **Secure communications** in constrained devices (MCUs, IoT sensors, automotive gateways) where RAM/ROM are limited.
-- **Configurable cryptography** – enable only the needed subsets (e.g., `wolfcrypt` for asymmetric ops, `WOLFSSL_LEAN` for minimal foot print).
+- **Secure communications** in devices with limited RAM/ROM (MCUs, sensors, automotive gateways).
+- **Configurable cryptography** – enable only the needed subsets (e.g., symmetric ciphers, RSA/ECC, fast math) to minimise flash footprint.
 - **Custom I/O integration** – plug‑in device‑specific read/write callbacks so the library can operate without an OS socket layer.
-- **Build‑profile flexibility** – CMake options to enable/disable fast math, threading, stunnel, MD4, PSC, and example code, producing either a full‑featured library or a minimal “crypt‑only” configuration.
+- **Build‑profile flexibility** – CMake options to enable/disable fast math, threading, stunnel, MD4, PSC, examples, and other features, producing either a full‑featured library or a minimal “crypt‑only” configuration.
 
 ## Technology Stack
 - **Language:** C (C89/C99 compatible, works with C++ compilers)
@@ -64,7 +64,6 @@ make -j$(nproc)
 # Include headers from `include/wolfssl/`
 ```
 For a minimal “crypt‑only” configuration you can also pass `-DWOLFSSL_CRYPT_ONLY=ON` which disables the SSL/TLS engine and keeps only `wolfcrypt`.
-```
 
 ---
 *This showcase does **not** contain the hidden `.git` folder or any company‑specific identifiers. All code snippets and descriptions are derived from the public WolfSSL source tree.*
