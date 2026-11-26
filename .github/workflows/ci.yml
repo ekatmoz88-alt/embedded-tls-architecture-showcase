@@ -1,0 +1,54 @@
+name: Embedded TLS CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  mermaid-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate Mermaid blocks and disallowed content
+        run: |
+          python - <<'PYEOF'
+          import re, pathlib, sys
+
+          base = pathlib.Path('.')
+          md_files = list(base.rglob('*.md'))
+
+          errors = []
+
+          # Mermaid block balance
+          for p in md_files:
+              txt = p.read_text(encoding='utf-8', errors='replace')
+              opens = len(re.findall(r'```mermaid', txt))
+              closes = len(re.findall(r'```', txt))
+              if opens != closes:
+                  errors.append(f'{p}: mermaid block mismatch (opens={opens}, closes={closes})')
+
+          # Disallowed email addresses
+          for p in md_files:
+              txt = p.read_text(encoding='utf-8', errors='replace')
+              if re.search(r'@luxoft|@zodiac', txt):
+                  errors.append(f'{p}: contains prohibited corporate email')
+
+          # Disallowed local paths
+          for p in md_files:
+              txt = p.read_text(encoding='utf-8', errors='replace')
+              if '/media/' in txt or '/home/' in txt:
+                  errors.append(f'{p}: contains local path /media/ or /home/')
+
+          if errors:
+              for e in errors:
+                  print(e, file=sys.stderr)
+              sys.exit(1)
+          else:
+              print('All Markdown files passed the security checks.')
+              sys.exit(0)
+          PYEOF
