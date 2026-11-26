@@ -1,4 +1,4 @@
-# C4 Architecture – WolfSSL Embedded TLS
+# C4 Architecture – Embedded TLS
 
 ## 1. Context Diagram (Level 0)
 
